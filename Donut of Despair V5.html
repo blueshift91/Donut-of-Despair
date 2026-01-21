@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donut of Despair</title>
+    <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Pirata+One&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to top, #A9A9A9 0%, #808080 30%, #D2B48C 60%, #A9A9A9 100%); /* Smokier sky gradient */
+            color: #4A2511; /* Dark brown for theme match and contrast */
+            font-family: 'Metal Mania', cursive; /* Metal vibe for all fonts */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        #container {
+            text-align: center;
+            z-index: 3; /* Above fence and camels */
+            width: 100%;
+            max-width: 520px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        #title {
+            font-size: 3.2em;
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #4A2511;
+            letter-spacing: 2px;
+        }
+        #existence-pain {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            animation: pulse 2s infinite alternate, color-shift 6s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        @keyframes color-shift {
+            0% { color: #343434; } /* Jet black */
+            33% { color: #DC143C; } /* Crimson */
+            66% { color: #FF0000; } /* Red */
+            100% { color: #343434; } /* Back to black */
+        }
+        #timer-label {
+            font-size: 1.8em;
+            color: #4A2511;
+        }
+        #timer-value {
+            font-size: 1.8em;
+            margin: 5px 0 15px 0;
+            color: #4A2511;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+        #days-passed {
+            font-size: 1.9em;
+            margin: 10px 0;
+            color: #4A2511;
+        }
+        #percentage {
+            font-size: 2.5em;
+            color: #4A2511;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        canvas {
+            filter: brightness(0.75) contrast(1.1);
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+            z-index: 3; /* Above fence */
+        }
+        /* Desert elements */
+        .sun {
+            position: absolute;
+            top: 10%;
+            left: -10%;
+            font-size: 150px; /* Triple size */
+            animation: sun-move 30s linear infinite;
+            z-index: 1;
+        }
+        @keyframes sun-move {
+            0% { left: -10%; top: 10%; }
+            50% { left: 50%; top: 5%; }
+            100% { left: 110%; top: 10%; }
+        }
+        .camel {
+            position: absolute;
+            bottom: 15%;
+            font-size: 80px; /* Twice as large */
+            animation: camel-walk 60s linear infinite;
+            z-index: 1; /* Behind fence */
+        }
+        /* More camels: 10 with varying delays */
+        .camel1 { right: -20%; animation-delay: 0s; }
+        .camel2 { right: -40%; animation-delay: 6s; }
+        .camel3 { right: -60%; animation-delay: 12s; }
+        .camel4 { right: -80%; animation-delay: 18s; }
+        .camel5 { right: -100%; animation-delay: 24s; }
+        .camel6 { right: -120%; animation-delay: 30s; }
+        .camel7 { right: -140%; animation-delay: 36s; }
+        .camel8 { right: -160%; animation-delay: 42s; }
+        .camel9 { right: -180%; animation-delay: 48s; }
+        .camel10 { right: -200%; animation-delay: 54s; }
+        @keyframes camel-walk {
+            0% { right: -20%; }
+            100% { right: 120%; }
+        }
+        /* Razor wire fence */
+        .fence {
+            position: absolute;
+            bottom: 10%;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: repeating-linear-gradient(45deg, #808080, #808080 10px, transparent 10px, transparent 20px);
+            border-top: 5px solid #696969;
+            border-bottom: 5px solid #696969;
+            z-index: 2; /* In front of camels */
+        }
+        .fence::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(0deg, #A9A9A9, #A9A9A9 5px, transparent 5px, transparent 10px);
+        }
+        /* Smoky clouds - more of them */
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.7;
+            animation: cloud-drift 120s linear infinite;
+            z-index: 0;
+        }
+        .cloud1 { top: 15%; left: -10%; animation-delay: 0s; font-size: 50px; }
+        .cloud2 { top: 25%; left: -30%; animation-delay: 20s; font-size: 30px; }
+        .cloud3 { top: 20%; left: -50%; animation-delay: 40s; font-size: 45px; }
+        .cloud4 { top: 10%; left: -70%; animation-delay: 60s; font-size: 35px; }
+        .cloud5 { top: 30%; left: -90%; animation-delay: 80s; font-size: 40px; }
+        .cloud6 { top: 18%; left: -110%; animation-delay: 100s; font-size: 50px; }
+        .cloud7 { top: 12%; left: -130%; animation-delay: 10s; font-size: 45px; }
+        .cloud8 { top: 28%; left: -150%; animation-delay: 30s; font-size: 35px; }
+        .cloud9 { top: 22%; left: -170%; animation-delay: 50s; font-size: 40px; }
+        .cloud10 { top: 16%; left: -190%; animation-delay: 70s; font-size: 50px; }
+        .cloud11 { top: 26%; left: -210%; animation-delay: 90s; font-size: 30px; }
+        .cloud12 { top: 14%; left: -230%; animation-delay: 110s; font-size: 45px; }
+        @keyframes cloud-drift {
+            0% { left: -10%; }
+            100% { left: 110%; }
+        }
+        /* Thin water strip above camels (background) */
+        .water {
+            position: absolute;
+            bottom: 30%; /* Above camels at 15% */
+            left: 0;
+            width: 100%;
+            height: 20px; /* Thin strip */
+            background-color: #6B5B3C; /* Brownish blue */
+            z-index: 0; /* Background */
+        }
+        /* Dunes or ground texture - simple gradient below water */
+        body::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to top, #CD853F, #D2B48C);
+            z-index: 0;
+        }
+        /* Flies and mosquitoes in the sky */
+        .insect {
+            position: absolute;
+            font-size: 20px;
+            z-index: 0;
+        }
+        /* Wavy up-down */
+        @keyframes insect-fly {
+            0% { transform: translateY(0); }
+            25% { transform: translateY(-10px); }
+            50% { transform: translateY(0); }
+            75% { transform: translateY(10px); }
+            100% { transform: translateY(0); }
+        }
+        /* Horizontal movement */
+        @keyframes insect-fly-lr {
+            0% { left: -5%; }
+            100% { left: 105%; }
+        }
+        @keyframes insect-fly-rl {
+            0% { left: 105%; }
+            100% { left: -5%; }
+        }
+        .left-to-right {
+            animation: insect-fly-lr linear infinite, insect-fly 1s ease-in-out infinite;
+        }
+        .right-to-left {
+            animation: insect-fly-rl linear infinite, insect-fly 1s ease-in-out infinite;
+        }
+        @media (max-width: 600px) {
+            #title, #existence-pain {
+                font-size: 2.0em;
+            }
+            #timer-label, #timer-value {
+                font-size: 1.4em;
+            }
+            #days-passed {
+                font-size: 1.5em;
+            }
+            #percentage {
+                font-size: 2em;
+            }
+            .sun {
+                font-size: 90px;
+            }
+            .camel {
+                font-size: 50px;
+            }
+            .fence {
+                height: 60px;
+            }
+            .cloud {
+                font-size: 25px;
+            }
+            .water {
+                height: 10px;
+                bottom: 20%;
+            }
+            .insect {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1 id="title">Donut of Despair</h1>
+        <h2 id="existence-pain">EXISTENCE IS PAIN</h2>
+        <div id="percentage">0.00000%</div>
+        <canvas id="donutChart" width="420" height="420"></canvas>
+        <div id="timer-label">Moments of Suffering Left to Endure:</div>
+        <div id="timer-value">Calculating...</div>
+        <div id="days-passed">Agonizing Days Survived: Calculating...</div>
+    </div>
+
+    <!-- Desert elements -->
+    <div class="sun">☀️</div>
+    <div class="camel camel1">🐪</div>
+    <div class="camel camel2">🐪</div>
+    <div class="camel camel3">🐪</div>
+    <div class="camel camel4">🐪</div>
+    <div class="camel camel5">🐪</div>
+    <div class="camel camel6">🐪</div>
+    <div class="camel camel7">🐪</div>
+    <div class="camel camel8">🐪</div>
+    <div class="camel camel9">🐪</div>
+    <div class="camel camel10">🐪</div>
+    <div class="fence"></div>
+    <div class="cloud cloud1">☁️</div>
+    <div class="cloud cloud2">☁️</div>
+    <div class="cloud cloud3">☁️</div>
+    <div class="cloud cloud4">☁️</div>
+    <div class="cloud cloud5">☁️</div>
+    <div class="cloud cloud6">☁️</div>
+    <div class="cloud cloud7">☁️</div>
+    <div class="cloud cloud8">☁️</div>
+    <div class="cloud cloud9">☁️</div>
+    <div class="cloud cloud10">☁️</div>
+    <div class="cloud cloud11">☁️</div>
+    <div class="cloud cloud12">☁️</div>
+    <div class="water"></div>
+
+    <script>
+        // Create flies and mosquitoes dynamically
+        function createInsects() {
+            const numFlies = 10;
+            const numMosquitoes = 10;
+            const insects = [];
+
+            for (let i = 0; i < numFlies + numMosquitoes; i++) {
+                const insect = document.createElement('div');
+                insect.className = 'insect';
+                insect.innerHTML = i < numFlies ? '🪰' : '🦟';
+
+                // Random top near top of donut (assume donut at center, so 30-40% for above)
+                const randomTop = Math.random() * 10 + 30; // 30% to 40%
+                insect.style.top = `${randomTop}%`;
+
+                // Random direction
+                const direction = Math.random() < 0.5 ? 'left-to-right' : 'right-to-left';
+                insect.classList.add(direction);
+
+                // Random horizontal speed (duration 5-15s)
+                const horizontalDuration = Math.random() * 10 + 5;
+                insect.style.animationDuration = `${horizontalDuration}s, 1s`; // Horizontal and wavy
+
+                // Random delay (negative to start mid-animation)
+                const delay = -Math.random() * horizontalDuration; // Start as if already moving
+                insect.style.animationDelay = `${delay}s, 0s`;
+
+                // Random starting position based on direction and delay
+                const progress = -delay / horizontalDuration; // How far "along" the animation
+                if (direction === 'left-to-right') {
+                    insect.style.left = `${-5 + progress * 110}%`; // Adjust start based on progress
+                } else {
+                    insect.style.left = `${105 - progress * 110}%`; // Reverse for right-to-left
+                }
+
+                document.body.appendChild(insect);
+                insects.push(insect);
+            }
+        }
+        createInsects();
+
+        const canvas = document.getElementById('donutChart');
+        const ctx = canvas.getContext('2d');
+        let centerX = canvas.width / 2;
+        let centerY = canvas.height / 2;
+        let outerRadius = 170;
+        let innerRadius = 100; // Increased inner radius to reduce thickness
+
+        // Make canvas responsive
+        function resizeCanvas() {
+            const container = document.getElementById('container');
+            const size = Math.min(window.innerWidth * 0.9, 420);
+            canvas.width = size;
+            canvas.height = size;
+            centerX = canvas.width / 2;
+            centerY = canvas.height / 2;
+            outerRadius = size / 2.5;
+            innerRadius = outerRadius * 0.6;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const startDate = new Date('2025-12-01T00:00:00Z');
+        const endDate = new Date('2026-03-01T00:00:00Z');
+        const totalDuration = endDate - startDate;
+        const dayMs = 1000 * 60 * 60 * 24;
+
+        function drawDonut(progress, pulseFactor, rotation) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const adjustedOuterRadius = outerRadius * (1 + pulseFactor * 0.02); // Slight size pulse
+            const adjustedInnerRadius = innerRadius * (1 + pulseFactor * 0.02);
+            const adjustedLineWidth = adjustedOuterRadius - adjustedInnerRadius;
+
+            // Plain donut remaining - slightly lighter blue-gray for contrast, adjusted for desert theme
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, adjustedOuterRadius, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (1 - progress), false);
+            ctx.lineWidth = adjustedLineWidth;
+            ctx.lineCap = 'butt'; // Flat ends for straight radial division
+            ctx.strokeStyle = '#A0522D'; // Sienna brown for sandy feel
+            ctx.stroke();
+
+            // Passed - darker brown
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, adjustedOuterRadius, -Math.PI / 2 + 2 * Math.PI * (1 - progress), -Math.PI / 2 + 2 * Math.PI, false);
+            ctx.lineCap = 'butt'; // Flat ends
+            ctx.strokeStyle = '#8B4513'; // Darker saddle brown
+            ctx.stroke();
+
+            // Sad face emoji
+            ctx.font = `${adjustedOuterRadius * 0.7}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff'; // White for black and white theme
+            ctx.fillText('😩', centerX, centerY + 10);
+
+            // Small circling emojis: 4 flies 🪰 and 4 mosquitoes 🦟 alternating
+            const circleRadius = adjustedInnerRadius * 0.5; // Circle inside the donut hole
+            const emojiSize = adjustedOuterRadius * 0.125; // 25% larger than previous 0.1
+            const numEmojis = 8;
+            const angleStep = 2 * Math.PI / numEmojis;
+            for (let i = 0; i < numEmojis; i++) {
+                const angle = i * angleStep + rotation;
+                const x = centerX + circleRadius * Math.cos(angle);
+                const y = centerY + circleRadius * Math.sin(angle);
+                const emoji = (i % 2 === 0) ? '🪰' : '🦟';
+                ctx.font = `${emojiSize}px Arial`;
+                ctx.fillText(emoji, x, y);
+            }
+        }
+
+        function updateTimer() {
+            const now = new Date();
+            let timePassed = now - startDate;
+            let timeLeft = endDate - now;
+
+            let displayText = '';
+            let daysPassedText = '';
+
+            if (timePassed < 0) {
+                timePassed = 0;
+                timeLeft = totalDuration;
+                displayText = 'The despair begins soon...';
+                daysPassedText = 'Agonizing Days Survived: 0';
+            } else if (timeLeft < 0) {
+                timePassed = totalDuration;
+                timeLeft = 0;
+                displayText = 'The suffering has ended!';
+                daysPassedText = `Agonizing Days Survived: ${Math.floor(totalDuration / dayMs)}`;
+            } else {
+                const days = Math.floor(timeLeft / dayMs);
+                const hours = Math.floor((timeLeft % dayMs) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                displayText = `${days}d ${hours.toString().padStart(2,'0')}h ${minutes.toString().padStart(2,'0')}m ${seconds.toString().padStart(2,'0')}s`;
+                const daysPassed = Math.floor(timePassed / dayMs);
+                daysPassedText = `Agonizing Days Survived: ${daysPassed}`;
+            }
+
+            document.getElementById('timer-value').innerText = displayText;
+            document.getElementById('days-passed').innerText = daysPassedText;
+
+            const progress = Math.min(Math.max(timePassed / totalDuration, 0), 1);
+
+            // Pulse factor: sine wave for smooth pulse once per second
+            const pulse = Math.sin((now.getTime() / 1000) * 2 * Math.PI) * 0.5 + 0.5; // 0 to 1
+
+            // Rotation for circling emojis: slow rotation
+            const rotation = (now.getTime() / 10000) % (2 * Math.PI); // Full circle every 10 seconds, clockwise
+
+            drawDonut(progress, pulse, rotation);
+
+            document.getElementById('percentage').innerText = `${(progress * 100).toFixed(5)}%`;
+
+            requestAnimationFrame(updateTimer);
+        }
+
+        updateTimer();
+    </script>
+</body>
+</html>
